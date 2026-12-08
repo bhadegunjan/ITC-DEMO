@@ -1,0 +1,10 @@
+README.md
+pyproject.toml
+itc_logging/__init__.py
+itc_logging/core.py
+itc_logging/vertex_usage.py
+itc_logging.egg-info/PKG-INFO
+itc_logging.egg-info/SOURCES.txt
+itc_logging.egg-info/dependency_links.txt
+itc_logging.egg-info/top_level.txt
+tests/test_core.py
