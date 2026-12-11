@@ -1,0 +1,4 @@
+httpx>=0.27,<1.0
+pydantic>=2.7,<3.0
+fastapi[standard]>=0.115,<1.0
+google-cloud-firestore

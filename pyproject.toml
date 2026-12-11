@@ -1,0 +1,42 @@
+[project]
+name = "webhook-delivery"
+version = "1.1.0"
+description = "Outbound webhook delivery with acknowledgement, retries and failure handling"
+requires-python = ">=3.12"
+dependencies = ["httpx>=0.27,<1.0", "pydantic>=2.7,<3.0"]
+
+[tool.setuptools]
+packages = ["webhook_delivery"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106", "S108"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+disallow_untyped_calls = false
+disallow_incomplete_defs = false
+
+dependencies = [
+    "httpx>=0.27,<1.0",
+    "pydantic>=2.7,<3.0",
+    "fastapi[standard]>=0.115,<1.0"
+]
