@@ -1,0 +1,7 @@
+functions-framework>=3.5
+google-cloud-discoveryengine>=0.13
+google-cloud-firestore>=2.16
+google-cloud-tasks>=2.16
+google-genai>=1.0
+google-auth>=2.29
+requests>=2.31

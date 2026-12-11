@@ -1,0 +1,9 @@
+env/*.yaml
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+logs/
+tests/results/
+demo/
