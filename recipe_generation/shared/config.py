@@ -21,7 +21,7 @@ TIMING_FILE = os.getenv("TIMING_FILE", "")
 API_KEY = os.getenv("API_KEY", "")
 
 # --- Recipe count: users cannot choose it; every request and every "Generate more" uses it ---
-DEFAULT_RECIPE_COUNT = int(os.getenv("DEFAULT_RECIPE_COUNT", "5"))
+DEFAULT_RECIPE_COUNT = int(os.getenv("DEFAULT_RECIPE_COUNT", "3"))
 # How many times the user may click "Generate more" (rounds 2..1+this).
 MAX_GENERATE_MORE_ROUNDS = int(os.getenv("MAX_GENERATE_MORE_ROUNDS", "3"))
 
