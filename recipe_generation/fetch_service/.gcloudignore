@@ -1,0 +1,8 @@
+# Not uploaded when deploying
+env/
+tests/
+logs/
+venv/
+__pycache__/
+.git/
+.gitignore
