@@ -1,4 +1,6 @@
-functions-framework>=3.8.0
-google-cloud-storage>=2.18.0
+functions-framework==3.*
 google-genai>=1.0.0
-pydantic>=2.9.0
+google-cloud-storage>=2.16.0
+pydantic>=2.0.0
+pillow>=10.0.0
+numpy>=1.26.0
