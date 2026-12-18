@@ -148,10 +148,8 @@ class _JsonFormatter(logging.Formatter):
 
             message = _sanitize_value("message", record.getMessage())
 
-            severity = record.levelname
-            if status == "error" and record.levelno < logging.ERROR:
-                severity = "ERROR"
-            elif status == "partial" and record.levelno < logging.WARNING:
+            severity = record.levelname          # severity follows the level used in the code (only logger.error alerts)
+            if status == "partial" and record.levelno < logging.WARNING:
                 severity = "WARNING"
 
             entry = {

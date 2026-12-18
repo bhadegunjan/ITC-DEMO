@@ -66,27 +66,15 @@ SERVING_CONFIG = (
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
 GEMINI_LOCATION = os.getenv("GEMINI_LOCATION", "global")
 # minimal / low / medium / high - lower = faster; recipes need little reasoning
-# (if the model rejects "minimal", the code falls back to "low" by itself)
+# Configure a value supported by the selected model; generation does not make a fallback call.
 GEMINI_THINKING_LEVEL = os.getenv("GEMINI_THINKING_LEVEL", "minimal")
 # Gemini 2.x models only: thinking budget in tokens (0 = no thinking, fastest)
 GEMINI_THINKING_BUDGET = int(os.getenv("GEMINI_THINKING_BUDGET", "0"))
-# parallel = one call per recipe, all at the same time (fastest); single = one call for all
-GENERATION_MODE = os.getenv("GENERATION_MODE", "parallel")
-# Parallel mode starts this many extra recipe calls; the fastest good ones are used.
-# More spares = fewer slow batches, but more simultaneous Gemini calls (watch for 429 quota errors).
-SPARE_RECIPES = int(os.getenv("SPARE_RECIPES", "3"))
-# Hard cap on one Gemini answer (thinking + JSON). A recipe is ~400-600 tokens; this stops a
-# rambling answer from running long. Too low = cut-off JSON = wasted call.
+# One Gemini call generates all recipes missing from the Firestore/datastore results.
+# This is a per-recipe output-token allowance; generator.py scales it by the requested count.
 GEMINI_MAX_OUTPUT_TOKENS = int(os.getenv("GEMINI_MAX_OUTPUT_TOKENS", "1500"))
-# One Gemini call is given up after this many seconds
-GEMINI_CALL_TIMEOUT_SECONDS = int(os.getenv("GEMINI_CALL_TIMEOUT_SECONDS", "15"))
-# Parallel mode: stop waiting after this many seconds and use the recipes that arrived
-GENERATION_DEADLINE_SECONDS = int(os.getenv("GENERATION_DEADLINE_SECONDS", "25"))
-# Parallel mode: if still short after this many seconds, start the top-up wave at once
-# (do not wait for a few slow Gemini calls)
-TOP_UP_AFTER_SECONDS = float(os.getenv("TOP_UP_AFTER_SECONDS", "5"))
-# ...but only if at least this many seconds are left before the deadline
-TOP_UP_MIN_SECONDS = int(os.getenv("TOP_UP_MIN_SECONDS", "8"))
+# Maximum duration of the single Gemini generation call (seconds).
+GEMINI_CALL_TIMEOUT_SECONDS = int(os.getenv("GEMINI_CALL_TIMEOUT_SECONDS", "60"))
 
 # --- Firestore (generate service) ---
 FIRESTORE_DATABASE = os.getenv("FIRESTORE_DATABASE", "webhookdb")

@@ -88,7 +88,7 @@ def ai_response(request_id, items, recipes, requested_count, existing_count, rou
         "question": question(items),
         "request_id": request_id,
         "round": round_no,
-        "Status": "completed",
+        "Status": "completed" if existing_count + len(results) >= requested_count else "partial",
         "Flag": "AI-generated",
         "requested_count": requested_count,
         "existing_count": existing_count,

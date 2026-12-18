@@ -42,5 +42,7 @@ def send(payload, delivery_id):
     response = _session.post(config.WEBHOOK_URL, json=body(payload, delivery_id), headers=headers,
                              timeout=config.WEBHOOK_TIMEOUT_SECONDS)
     if response.status_code >= 400:
-        raise RuntimeError(f"Webhook answered {response.status_code}: {response.text[:500]}")
+        # Do not include the response body: downstream services may echo recipe data
+        # or other sensitive payload content in error responses.
+        raise RuntimeError(f"Webhook returned HTTP {response.status_code}")
     return response.status_code
