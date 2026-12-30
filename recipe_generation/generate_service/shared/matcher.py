@@ -49,17 +49,49 @@ DESCRIPTORS = {
 }
 
 # One word -> its standard name (applied to each word).
+# Regional / Hindi names map to the English name used in the datastore, so "Seviyan" from
+# API 2 matches a recipe that says "Vermicelli" (and Gemini recipes that say "vermicelli").
+# Add new pairs here: the key is the singular, lower-case word.
 WORD_SYNONYMS = {
     "chilly": "chilli", "chili": "chilli", "yogurt": "yoghurt", "curd": "yoghurt",
     "haldi": "turmeric", "jeera": "cumin", "dalchini": "cinnamon", "laung": "clove",
     "elaichi": "cardamom", "prawn": "shrimp", "cilantro": "coriander", "maida": "flour",
     "capsicum": "bell pepper",
+    # vermicelli
+    "seviyan": "vermicelli", "sevaiyan": "vermicelli", "sevian": "vermicelli",
+    "sevai": "vermicelli", "sewai": "vermicelli", "semiya": "vermicelli", "semia": "vermicelli",
+    # vegetables
+    "aloo": "potato", "alu": "potato", "batata": "potato",
+    "pyaz": "onion", "pyaaz": "onion", "kanda": "onion",
+    "tamatar": "tomato", "adrak": "ginger", "lehsun": "garlic", "lahsun": "garlic", "lasun": "garlic",
+    "dhania": "coriander", "kothimbir": "coriander", "palak": "spinach",
+    "matar": "pea", "mutter": "pea", "gajar": "carrot", "baingan": "eggplant", "brinjal": "eggplant",
+    "aubergine": "eggplant", "bhindi": "okra", "gobi": "cauliflower", "gobhi": "cauliflower",
+    "kheera": "cucumber", "mooli": "radish", "kaddu": "pumpkin", "lauki": "bottle gourd",
+    "doodhi": "bottle gourd", "dudhi": "bottle gourd", "karela": "bitter gourd",
+    "khumb": "mushroom", "courgette": "zucchini", "nimbu": "lemon", "limbu": "lemon",
+    "nariyal": "coconut",
+    # dairy, meat, eggs
+    "dahi": "yoghurt", "makhan": "butter", "murgh": "chicken", "murg": "chicken",
+    "gosht": "mutton", "machli": "fish", "machhi": "fish", "macchi": "fish",
+    "anda": "egg", "ande": "egg",
+    # grains, flours, pulses
+    "chawal": "rice", "besan": "gram flour", "atta": "wheat flour", "rava": "semolina",
+    "rawa": "semolina", "sooji": "semolina", "suji": "semolina",
+    "chole": "chickpea", "chhole": "chickpea", "rajma": "kidney bean",
 }
 
-# Whole name -> its standard name (applied after cleaning).
+# Whole name -> its standard name (applied after cleaning; keys are written AFTER the
+# word synonyms above, e.g. "patta gobi" becomes "patta cauliflower" first).
 NAME_SYNONYMS = {
     "greek yoghurt": "yoghurt", "hung yoghurt": "yoghurt", "bay": "bay leaf",
     "tej patta": "bay leaf", "garlic clove": "garlic",
+    "patta cauliflower": "cabbage", "band cauliflower": "cabbage", "bandh cauliflower": "cabbage",
+    "shimla mirch": "bell pepper", "hari mirch": "green chilli", "lal mirch": "red chilli",
+    "lady finger": "okra", "ladyfinger": "okra", "lady s finger": "okra",
+    "cottage cheese": "paneer",
+    # whole names only, so "kasuri methi" (dried herb) and "chana dal" keep their own names
+    "methi": "fenugreek", "chana": "chickpea", "kabuli chana": "chickpea", "safed chana": "chickpea",
 }
 
 # Words that end in "s" but are not plurals.
@@ -99,6 +131,7 @@ def normalize(name):
     if len(words) > 1:
         words = [w for w in words if w != "leaf"]        # "spinach leaves" -> "spinach"
 
+    words = [w for k, w in enumerate(words) if k == 0 or w != words[k - 1]]   # "kabuli chana" -> "chickpea"
     clean = " ".join(words)
     return NAME_SYNONYMS.get(clean, clean)
 
