@@ -244,6 +244,14 @@ def required_count(n_user_ingredients):
     return max(1, min(half, config.GENERATED_MAX_REQUIRED))
 
 
+def counted_ingredients(user_names):
+    """The user's ingredients that count for "uses enough of the user's ingredients": the MAIN
+    ones only (paneer, matar...), not base items (onion, tomato, ginger, garlic, chilli,
+    coriander) and not spices or masalas. If the user gave only base items or spices, all count.
+    The prompt names exactly these, so Gemini and this check use the same rule."""
+    return matcher.main_user_ingredients(user_names) or list(user_names)
+
+
 def keep_valid(request_id, recipes, items, exclude, quiet=False):
     """Run every output check; return the recipes that pass, in Gemini's order.
     quiet=True: no log lines (used while recipes are still arriving)."""
@@ -288,10 +296,22 @@ def keep_valid(request_id, recipes, items, exclude, quiet=False):
             drop("same dish as another AI recipe in this batch (nearly identical ingredients)", recipe)
             continue
 
-        recipe_names = list(ingredients) or [matcher.normalize(i) for i in recipe["ingredients"]]
-        used = sum(1 for u in user_names if any(matcher.same_ingredient(u, r) for r in recipe_names))
-        if used < required_count(len(user_names)):
-            drop("uses too few user ingredients", recipe, used=used, required=required_count(len(user_names)))
+        all_names = [matcher.normalize(i) for i in recipe["ingredients"]]
+        mains = matcher.main_user_ingredients(user_names)
+        need_main = min(config.GENERATED_MIN_MAIN, len(mains))
+        main_used = sum(1 for m in mains if any(matcher.same_ingredient(m, r) for r in all_names))
+        if main_used < need_main:
+            drop("does not use the user's main ingredient", recipe,
+                 main_ingredients=", ".join(mains), used=main_used, required=need_main)
+            continue
+
+        recipe_names = list(ingredients) or all_names
+        counted = counted_ingredients(user_names)
+        need = required_count(len(counted))
+        used = sum(1 for u in counted if any(matcher.same_ingredient(u, r) for r in recipe_names))
+        if used < need:
+            drop("uses too few user ingredients", recipe, used=used, required=need,
+                 counted=", ".join(counted))
             continue
 
         kept.append(recipe)

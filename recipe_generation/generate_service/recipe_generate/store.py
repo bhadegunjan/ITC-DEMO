@@ -9,6 +9,9 @@ Each document holds all AI recipes of that round (Response 2) plus:
   round:          1, 2, 3 or 4
   webhook_status: null   -> updated later by the webhook service
   created_at:     server timestamp
+and the review fields, as columns of the document (updated later by the review process):
+  is_active: true, status: "PENDING_APPROVAL", datastore_uploaded: false,
+  approved_at: null, datastore_document_id: null
 """
 from google.api_core.exceptions import AlreadyExists
 from google.cloud import firestore
@@ -43,6 +46,17 @@ def recipes_exist(document_id):
     return _doc(document_id).get().exists
 
 
+def _review_fields():
+    """Review/approval fields stored on every batch document (new dict each time)."""
+    return {
+        "is_active": True,
+        "status": "PENDING_APPROVAL",
+        "datastore_uploaded": False,
+        "approved_at": None,
+        "datastore_document_id": None,
+    }
+
+
 def save_generated(document_id, ai_response):
     """
     Save all AI recipes of one round in one document.
@@ -51,6 +65,7 @@ def save_generated(document_id, ai_response):
     try:
         _doc(document_id).create({
             **ai_response,
+            **_review_fields(),
             "webhook_status": None,
             "created_at": firestore.SERVER_TIMESTAMP,
         })

@@ -51,6 +51,11 @@ IGNORE_UNLISTED_BASE = os.getenv("IGNORE_UNLISTED_BASE", "false").lower() == "tr
 # (fewer if the user has fewer). Stops a recipe built on one item (e.g. Jeera Aloo = potato)
 # from showing for a long list like cabbage, cucumber, zucchini, potato...
 MIN_MAIN_MATCHES = int(os.getenv("MIN_MAIN_MATCHES", "2"))
+# How many of a recipe's MAIN ingredients may be missing from the user's list (base items like
+# onion, tomato, garlic, spices, salt and oil never count). 1 = a recipe may need one extra main
+# item (butter, cream...) but not two, so a chicken recipe is not shown to a shrimp user just
+# because both use spinach and lemon. -1 = rule off (the behaviour before this setting).
+MAX_MISSING_MAIN = int(os.getenv("MAX_MISSING_MAIN", "-1"))
 # How many recipes to fetch from Vertex AI Search before scoring.
 SEARCH_CANDIDATES = int(os.getenv("SEARCH_CANDIDATES", "50"))
 

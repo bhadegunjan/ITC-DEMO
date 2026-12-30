@@ -36,6 +36,9 @@ TITLE_MATCH_THRESHOLD = float(os.getenv("TITLE_MATCH_THRESHOLD", "0.3"))
 GENERATED_MIN_RATIO = float(os.getenv("GENERATED_MIN_RATIO", "0.5"))
 # ...but never more than this many (with 17 ingredients, "half" would mean 9 in one dish)
 GENERATED_MAX_REQUIRED = int(os.getenv("GENERATED_MAX_REQUIRED", "4"))
+# An AI recipe must also use at least this many of the user's MAIN ingredients (not base items
+# like onion/tomato, not spices). Capped by how many main ingredients the user has; 0 = off.
+GENERATED_MIN_MAIN = int(os.getenv("GENERATED_MIN_MAIN", "1"))
 # Common base ingredients (comma-separated). They count for the >50% score but are never
 # the "main ingredient" a recipe must contain. Change with one command, no rebuild:
 #   gcloud run services update itc-recipe-fetch --update-env-vars "^;^BASE_INGREDIENTS=onion,tomato,..."

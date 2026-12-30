@@ -18,6 +18,7 @@ from recipe_generate.guardrails import (
     exclude_parts,
     keep_valid,
     required_count,
+    counted_ingredients,
 )
 from recipe_generate.prompts import PROMPT, RECIPE_SCHEMA, SYSTEM_INSTRUCTION
 
@@ -183,11 +184,31 @@ def generate_recipes(request_id, items, needed, exclude):
         return []
 
     exclude_titles, _, _ = exclude_parts(exclude)
+    # Main-ingredient rule for the prompt (same rule is enforced again in keep_valid).
+    mains = matcher.main_user_ingredients(matcher.user_ingredients(safe_items))
+    main_items = [item for item in safe_items if matcher.normalize(item) in mains]
+    if main_items and config.GENERATED_MIN_MAIN > 0:
+        main_rule = ("Every recipe MUST use " + " or ".join(main_items) +
+                     " as a main ingredient of the dish (not just a garnish).")
+    else:
+        main_rule = "Build every recipe around the given ingredients."
+    # "Uses enough of the user's ingredients": named in the prompt (Gemini follows names far
+    # better than "at least N"), and the same list is checked again in keep_valid.
+    counted = counted_ingredients(matcher.user_ingredients(safe_items))
+    min_use = required_count(len(counted))
+    use_items = [item for item in safe_items if matcher.normalize(item) in counted] or safe_items
+    if min_use >= len(use_items):
+        use_rule = "Every recipe MUST use ALL of these: " + " and ".join(use_items) + "."
+    else:
+        use_rule = f"Every recipe MUST use at least {min_use} of these: " + ", ".join(use_items) + "."
     prompt = PROMPT.format(
         count=needed,
         items=", ".join(safe_items),
         exclude="; ".join(exclude_titles) or "none",
-        min_use=required_count(len(matcher.user_ingredients(safe_items))),
+        min_use=min_use,
+        use_items=", ".join(use_items),
+        use_rule=use_rule,
+        main_rule=main_rule,
     )
 
     try:

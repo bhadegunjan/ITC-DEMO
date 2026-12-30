@@ -157,6 +157,22 @@ def has_main_ingredient(recipe_names, user_names):
     return main_hits(recipe_names, user_names) >= required_main_hits(user_names)
 
 
+def missing_mains(recipe_names, user_names):
+    """The recipe's MAIN ingredients (not base items, not spices; staples are already gone)
+    that the user does not have: Creamy Garlic Chicken with Spinach for a shrimp, spinach and
+    lemon user -> ['chicken breast', 'cream']."""
+    return [r for r in recipe_names
+            if not is_base(r) and not is_spice(r)
+            and not any(same_ingredient(u, r) for u in user_names)]
+
+
+def few_enough_missing(recipe_names, user_names):
+    """True if the recipe misses at most MAX_MISSING_MAIN main ingredients (-1: rule off)."""
+    if config.MAX_MISSING_MAIN < 0:
+        return True
+    return len(missing_mains(recipe_names, user_names)) <= config.MAX_MISSING_MAIN
+
+
 def is_section_header(label, value):
     """Rows like 'For Streusel' or 'Ingredients for green layer' with no quantity."""
     text = label.lower()
@@ -244,7 +260,8 @@ def ranked_matches(candidates, items):
     for recipe in candidates:
         names = recipe_ingredients(recipe)
         ratio = match_ratio(scoring_ingredients(names, user_names), user_names)
-        if ratio > threshold_for(recipe, user_names) and has_main_ingredient(names, user_names):
+        if (ratio > threshold_for(recipe, user_names) and has_main_ingredient(names, user_names)
+                and few_enough_missing(names, user_names)):
             scored.append((main_hits(names, user_names), ratio, recipe))
     # Best first: uses more of the user's main ingredients, then higher score.
     # Stable sort: ties keep Vertex AI Search's relevance order.
